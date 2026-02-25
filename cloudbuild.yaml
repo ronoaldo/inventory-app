@@ -1,0 +1,39 @@
+steps:
+# 1. Construir a imagem do contêiner
+- name: 'gcr.io/cloud-builders/docker'
+  args:
+  - 'build'
+  - '-t'
+  - '${_REGION}-docker.pkg.dev/${_PROJECT_ID}/${_REPOSITORY}/${_SERVICE_NAME}:${SHORT_SHA}'
+  - '.'
+
+# 2. Enviar a imagem do contêiner para o Artifact Registry
+- name: 'gcr.io/cloud-builders/docker'
+  args:
+  - 'push'
+  - '${_REGION}-docker.pkg.dev/${_PROJECT_ID}/${_REPOSITORY}/${_SERVICE_NAME}:${SHORT_SHA}'
+
+# 3. Implantar a imagem do contêiner no Cloud Run
+- name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+  entrypoint: gcloud
+  args:
+  - 'run'
+  - 'deploy'
+  - '${_SERVICE_NAME}'
+  - '--image=${_REGION}-docker.pkg.dev/${_PROJECT_ID}/${_REPOSITORY}/${_SERVICE_NAME}:${SHORT_SHA}'
+  - '--region=${_REGION}'
+  - '--allow-unauthenticated'
+  - '--platform=managed'
+
+# Armazena a imagem no Artifact Registry para referência futura
+images:
+- '${_REGION}-docker.pkg.dev/${_PROJECT_ID}/${_REPOSITORY}/${_SERVICE_NAME}:${SHORT_SHA}'
+
+# Define as substituições padrão (podem ser substituídas no momento do build)
+substitutions:
+  _SERVICE_NAME: 'inventory-api'
+  _REGION: 'us-west1'
+  _REPOSITORY: 'cloud-run-source-deploy'
+
+options:
+  logging: CLOUD_LOGGING_ONLY
