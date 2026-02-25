@@ -34,6 +34,7 @@ substitutions:
   _SERVICE_NAME: 'inventory-api'
   _REGION: 'us-west1'
   _REPOSITORY: 'cloud-run-source-deploy'
+  _PROJECT_ID: 'qwiklabs-gcp-01-00008985d819'
 
 options:
   logging: CLOUD_LOGGING_ONLY
